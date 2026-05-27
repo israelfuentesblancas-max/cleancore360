@@ -97,6 +97,45 @@ function renderSidebar(activePage) {
     if (['grupos', 'familias', 'unidades', 'configuracion', 'usuarios', 'perfiles', 'permisos'].includes(activePage)) expandGroup('groupConfig');
 
     applyTheme();
+
+    // Inyectar Backdrop si no existe (Móvil / Tabletas)
+    let backdrop = document.querySelector('.sidebar-backdrop');
+    if (!backdrop) {
+        backdrop = document.createElement('div');
+        backdrop.className = 'sidebar-backdrop';
+        backdrop.onclick = () => {
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) sidebar.classList.remove('active');
+            backdrop.classList.remove('active');
+        };
+        document.body.appendChild(backdrop);
+    }
+
+    // Inyectar Botón Toggle Hamburguesa en el Header de la página
+    setTimeout(() => {
+        const header = document.querySelector('header');
+        if (header && !document.querySelector('.sidebar-toggle')) {
+            const toggleBtn = document.createElement('button');
+            toggleBtn.className = 'sidebar-toggle';
+            toggleBtn.setAttribute('type', 'button');
+            toggleBtn.innerHTML = `
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="3" y1="12" x2="21" y2="12"></line>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <line x1="3" y1="18" x2="21" y2="18"></line>
+                </svg>
+            `;
+            toggleBtn.onclick = () => {
+                const sidebar = document.querySelector('.sidebar');
+                if (sidebar) {
+                    const isActive = sidebar.classList.toggle('active');
+                    if (isActive) backdrop.classList.add('active');
+                    else backdrop.classList.remove('active');
+                }
+            };
+            header.insertBefore(toggleBtn, header.firstChild);
+        }
+    }, 100);
 }
 
 function expandGroup(id) {
