@@ -1,0 +1,16 @@
+# Exclude build and compiled outputs
+bin/
+obj/
+Publish/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Exclude agent / workspace cache and scratch folders
+.gemini/
+antigravity-ide/
+scratch/
+*.log

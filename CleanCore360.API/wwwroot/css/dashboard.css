@@ -1,0 +1,205 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+    /* Tema Default: Azul Moderno */
+    --primary: #3b82f6;
+    --primary-light: #60a5fa;
+    --accent: #10b981;
+    --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    --glass-bg: rgba(255, 255, 255, 0.7);
+    --glass-border: rgba(0, 0, 0, 0.05);
+    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --sidebar-bg: rgba(255, 255, 255, 0.85);
+}
+
+[data-theme="dark"] {
+    --primary: #6366f1;
+    --primary-light: #818cf8;
+    --accent: #10b981;
+    --bg-gradient: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+    --glass-bg: rgba(30, 41, 59, 0.7);
+    --glass-border: rgba(255, 255, 255, 0.05);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --sidebar-bg: rgba(15, 23, 42, 0.85);
+}
+
+[data-theme="emerald"] {
+    --primary: #10b981;
+    --primary-light: #34d399;
+    --accent: #3b82f6;
+    --bg-gradient: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    --glass-bg: rgba(255, 255, 255, 0.75);
+    --glass-border: rgba(16, 185, 129, 0.1);
+    --text-main: #064e3b;
+    --text-muted: #059669;
+}
+
+[data-theme="ruby"] {
+    --primary: #ef4444;
+    --primary-light: #f87171;
+    --accent: #3b82f6;
+    --bg-gradient: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    --glass-bg: rgba(255, 255, 255, 0.75);
+    --glass-border: rgba(239, 68, 68, 0.1);
+    --text-main: #7f1d1d;
+    --text-muted: #dc2626;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+
+button {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    outline: none;
+    font: inherit;
+    color: inherit;
+}
+
+body { 
+    background: var(--bg-gradient); 
+    background-attachment: fixed;
+    color: var(--text-main); 
+    display: flex; 
+    height: 100vh; 
+    overflow: hidden; 
+    transition: all 0.5s ease;
+}
+
+/* Sidebar */
+.sidebar { 
+    width: 280px; 
+    background: var(--sidebar-bg); 
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-right: 1px solid var(--glass-border); 
+    display: flex; 
+    flex-direction: column; 
+    padding: 30px 20px;
+    z-index: 100;
+}
+
+.logo { display: flex; align-items: center; gap: 15px; margin-bottom: 25px; padding-left: 10px; }
+.logo-circle { 
+    width: 40px; height: 40px; 
+    background: linear-gradient(135deg, var(--primary), var(--primary-light)); 
+    border-radius: 12px; 
+    display: flex; justify-content: center; align-items: center;
+}
+.logo h2 { font-size: 22px; font-weight: 700; color: var(--text-main); }
+.logo span { color: var(--primary); }
+
+.theme-selector { display: flex; gap: 10px; margin-bottom: 30px; padding-left: 10px; }
+.theme-btn { width: 20px; height: 20px; border-radius: 50%; cursor: pointer; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+.theme-btn.default { background: #3b82f6; }
+.theme-btn.dark { background: #1e293b; }
+.theme-btn.emerald { background: #10b981; }
+.theme-btn.ruby { background: #ef4444; }
+
+nav { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+nav a { 
+    color: var(--text-muted); 
+    text-decoration: none; padding: 12px 18px; border-radius: 14px; 
+    transition: all 0.3s; font-weight: 500; display: flex; align-items: center; gap: 12px;
+}
+nav a:hover { background: rgba(0, 0, 0, 0.03); color: var(--primary); }
+nav a.active { background: white; color: var(--primary); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+
+.nav-group { margin-bottom: 4px; }
+.nav-header { 
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 18px; color: var(--text-muted); cursor: pointer; border-radius: 14px;
+}
+.nav-header:hover { background: rgba(0, 0, 0, 0.03); }
+.nav-header.open { color: var(--primary); }
+.nav-header svg.arrow { width: 12px; transition: transform 0.3s; }
+.nav-header.open svg.arrow { transform: rotate(180deg); }
+
+.nav-sub { display: none; padding-left: 20px; flex-direction: column; gap: 2px; }
+.nav-group.open .nav-sub { display: flex; }
+.nav-sub a { font-size: 13px; padding: 8px 18px; }
+
+.user-bottom { padding: 20px; border-top: 1px solid var(--glass-border); cursor: pointer; display: flex; align-items: center; gap: 12px; }
+
+/* Main */
+.main-content { flex: 1; padding: 40px 60px; overflow-y: auto; }
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; }
+
+/* Buttons */
+.btn-primary { 
+    background: linear-gradient(135deg, var(--primary), var(--primary-light)); 
+    color: white !important; border: none; padding: 14px 28px; border-radius: 16px; 
+    cursor: pointer; font-weight: 700; transition: all 0.3s; font-size: 15px;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+
+.btn-secondary {
+    background: white; color: var(--text-main) !important; border: 1px solid var(--glass-border);
+    padding: 14px 28px; border-radius: 16px; cursor: pointer; font-weight: 600; transition: all 0.3s;
+}
+
+.btn-cancel {
+    background: #f1f5f9; color: #64748b !important; border: 1px solid #e2e8f0;
+    padding: 14px 28px; border-radius: 16px; cursor: pointer; font-weight: 600; transition: all 0.3s;
+}
+.btn-cancel:hover { background: #fee2e2; color: #ef4444 !important; border-color: #fca5a5; }
+
+.modal-buttons { display: flex; justify-content: flex-end; gap: 12px; margin-top: 30px; }
+
+/* Table */
+.table-container { 
+    background: var(--glass-bg); border-radius: 24px; border: 1px solid var(--glass-border); 
+    box-shadow: var(--glass-shadow); overflow: hidden; 
+}
+table { width: 100%; border-collapse: collapse; }
+th { background: rgba(0, 0, 0, 0.02); padding: 20px; color: var(--text-muted); font-size: 12px; text-transform: uppercase; text-align: left; }
+td { padding: 20px; border-bottom: 1px solid rgba(0,0,0,0.03); font-size: 14px; }
+
+.action-btn {
+    width: 38px; height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass-bg);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+    color: var(--text-muted);
+}
+.action-btn:hover { 
+    transform: translateY(-3px) scale(1.05); 
+    background: white;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.action-btn.edit:hover { color: #3b82f6; border-color: #3b82f6; background: rgba(59, 130, 246, 0.05); }
+.action-btn.delete:hover { color: #ef4444; border-color: #ef4444; background: rgba(239, 68, 68, 0.05); }
+.action-btn.history:hover { color: #f59e0b; border-color: #f59e0b; background: rgba(245, 158, 11, 0.05); }
+
+[data-theme="dark"] .action-btn { background: rgba(255,255,255,0.03); }
+[data-theme="dark"] .action-btn:hover { background: rgba(255,255,255,0.1); }
+
+/* Modals */
+.modal { 
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+    background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(10px); z-index: 1000; justify-content: center; align-items: center; 
+}
+.modal-content { 
+    background: white; padding: 40px; border-radius: 32px; border: 1px solid var(--glass-border); 
+    box-shadow: 0 40px 100px rgba(0,0,0,0.1); width: 95%; position: relative;
+}
+[data-theme="dark"] .modal-content { background: #1e293b; }
+
+form input, form select, form textarea { 
+    width: 100%; padding: 14px; margin-bottom: 20px; background: #f8fafc; 
+    border: 1.5px solid #e2e8f0; border-radius: 12px; color: var(--text-main); transition: all 0.3s;
+}
+[data-theme="dark"] form input, [data-theme="dark"] form select, [data-theme="dark"] form textarea { background: rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.1); }
+
+.status-pill { padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.status-aceptada { background: #dcfce7; color: #16a34a; }
+.status-rechazada { background: #fee2e2; color: #dc2626; }

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Condiciones de Pago - CleanCore 360</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-circle">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="white"/>
+                </svg>
+            </div>
+            <h2>CleanCore<span>360</span></h2>
+        </div>
+        <nav id="sidebarNav"></nav>
+        <div class="user-bottom" id="userBottom">
+            <div class="user-info">
+                <p id="userName">Admin</p>
+                <span>Cerrar Sesión</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Condiciones de Pago</h1>
+            <button class="btn-primary" onclick="openModal()">+ Nueva Condición</button>
+        </header>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Días de Crédito</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="condicionesBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="condicionModal" class="modal">
+        <div class="modal-content">
+            <h3 id="modalTitle">Nueva Condición de Pago</h3>
+            <form id="condicionForm">
+                <input type="hidden" id="condicionId">
+                
+                <label>Nombre de la Condición</label>
+                <input type="text" id="nombreCondicion" placeholder="Ej. 30 Días" required>
+                
+                <label>Días de Crédito</label>
+                <input type="number" id="diasCredito" placeholder="0" min="0" required>
+                
+                <label>Estado</label>
+                <select id="activoCond">
+                    <option value="true">Activo</option>
+                    <option value="false">Inactivo</option>
+                </select>
+
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Condición</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/cc360-sidebar.js?v=7"></script>
+    <script src="js/condiciones.js"></script>
+</body>
+</html>

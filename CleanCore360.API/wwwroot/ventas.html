@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ventas - CleanCore 360</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-circle">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="white"/>
+                </svg>
+            </div>
+            <h2>CleanCore<span>360</span></h2>
+        </div>
+        <nav id="sidebarNav"></nav>
+        <div class="user-bottom" id="userBottom">
+            <div class="user-info">
+                <p id="userName">Admin</p>
+                <span>Cerrar Sesión</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Ventas</h1>
+            <button class="btn-primary" disabled>Módulo en Desarrollo</button>
+        </header>
+        <div class="table-container" style="display:flex; align-items:center; justify-content:center; min-height:300px; color:#64748b;">
+            <div style="text-align:center;">
+                <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor" stroke-width="1.5" style="margin-bottom:20px; opacity:0.3;">
+                    <path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M12 11h4m-4 4h4m-6-4h.01M10 15h.01"/>
+                </svg>
+                <p>El registro de ventas y facturación se habilitará próximamente.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/cc360-sidebar.js?v=7"></script>
+    <script>
+        const token = localStorage.getItem('cc360_token');
+        if (!token) window.location.href = '/';
+        renderSidebar('ventas');
+    </script>
+</body>
+</html>

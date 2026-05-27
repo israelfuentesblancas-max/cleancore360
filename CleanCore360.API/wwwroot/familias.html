@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Familias - CleanCore 360</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-circle">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="white"/>
+                </svg>
+            </div>
+            <h2>CleanCore<span>360</span></h2>
+        </div>
+        <nav id="sidebarNav">
+            <!-- Sidebar -->
+        </nav>
+        <div class="user-bottom" id="userBottom">
+            <div class="user-info">
+                <p id="userName">Admin</p>
+                <span>Cerrar Sesión</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Familias de Artículos</h1>
+            <button class="btn-primary" onclick="openModal()">+ Nueva Familia</button>
+        </header>
+
+        <div class="table-container">
+            <table id="familiasTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Grupo</th>
+                        <th>Nombre de la Familia</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="familiasBody">
+                    <!-- Data -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="familiaModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <h3 id="modalTitle">Nueva Familia</h3>
+            <form id="familiaForm">
+                <input type="hidden" id="familiaId">
+                <select id="idGrupo" required>
+                    <option value="">Seleccione Grupo...</option>
+                </select>
+                <input type="text" id="nombreFamilia" placeholder="Nombre (ej. DESINFECTANTES)" required>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/cc360-sidebar.js?v=7"></script>
+    <script src="js/familias.js"></script>
+</body>
+</html>

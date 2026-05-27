@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - CleanCore 360</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .welcome-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 80px 40px;
+            border-radius: 40px;
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            max-width: 900px;
+            margin: 40px auto;
+            box-shadow: var(--glass-shadow);
+        }
+        .welcome-box h1 { font-size: 48px; margin-bottom: 25px; font-weight: 700; color: var(--text-main); }
+        .welcome-box h1 span { color: var(--primary); }
+        .welcome-box p { color: var(--text-muted); font-size: 19px; line-height: 1.6; max-width: 700px; margin: 0 auto; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-top: 60px;
+        }
+        .stat-card {
+            background: var(--glass-bg);
+            padding: 35px 20px;
+            border-radius: 28px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            transition: all 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.05); }
+        .stat-card h3 { color: var(--primary); font-size: 36px; margin-bottom: 8px; font-weight: 700; }
+        .stat-card p { font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-circle">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="white"/>
+                </svg>
+            </div>
+            <h2>CleanCore<span>360</span></h2>
+        </div>
+        <nav id="sidebarNav">
+            <!-- Sidebar renderizado por JS -->
+        </nav>
+        <div class="user-bottom" id="userBottom">
+            <div class="user-info">
+                <p id="userName">Admin</p>
+                <span>Cerrar Sesión</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="welcome-box">
+            <h1>Bienvenido, <span id="welcomeName">Admin</span></h1>
+            <p>CleanCore 360 es tu plataforma centralizada para la gestión inteligente de recursos, productos y servicios. Utiliza el menú lateral para navegar por las diferentes secciones.</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="countProductos">-</h3>
+                    <p>Productos</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="countGrupos">-</h3>
+                    <p>Grupos</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="countFamilias">-</h3>
+                    <p>Familias</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/cc360-sidebar.js?v=7"></script>
+    <script>
+        const token = localStorage.getItem('cc360_token');
+        if (!token) window.location.href = '/';
+
+        renderSidebar('dashboard');
+
+        async function loadStats() {
+            try {
+                const resP = await fetch('/api/productos', { headers: {'Authorization': `Bearer ${token}`} });
+                const prod = await resP.json();
+                document.getElementById('countProductos').innerText = prod.length;
+
+                const resG = await fetch('/api/catalogos/grupos', { headers: {'Authorization': `Bearer ${token}`} });
+                const grup = await resG.json();
+                document.getElementById('countGrupos').innerText = grup.length;
+
+                const resF = await fetch('/api/catalogos/familias/0', { headers: {'Authorization': `Bearer ${token}`} });
+                const fam = await resF.json();
+                document.getElementById('countFamilias').innerText = fam.length;
+            } catch(e) {}
+        }
+
+        function logout() {
+            localStorage.removeItem('cc360_token');
+            window.location.href = '/';
+        }
+        document.getElementById('userBottom').addEventListener('click', logout);
+        loadStats();
+    </script>
+</body>
+</html>

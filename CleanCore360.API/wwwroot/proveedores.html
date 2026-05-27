@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proveedores - CleanCore 360</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <div class="logo-circle">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="white"/>
+                </svg>
+            </div>
+            <h2>CleanCore<span>360</span></h2>
+        </div>
+        <nav id="sidebarNav"></nav>
+        <div class="user-bottom" id="userBottom">
+            <div class="user-info">
+                <p id="userName">Admin</p>
+                <span>Cerrar Sesión</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Gestión de Proveedores</h1>
+            <button class="btn-primary" onclick="openModal()">+ Nuevo Proveedor</button>
+        </header>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Razón Social</th>
+                        <th>RFC</th>
+                        <th>Condición / Ubic.</th>
+                        <th>Contacto</th>
+                        <th>Email / Tel</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="proveedoresBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal Extendido -->
+    <div id="proveedorModal" class="modal">
+        <div class="modal-content" style="max-width: 950px; width: 90%;">
+            <h3 id="modalTitle">Ficha de Proveedor</h3>
+            <form id="proveedorForm">
+                <input type="hidden" id="proveedorId">
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px;">
+                    <!-- Columna 1: Datos Fiscales -->
+                    <div>
+                        <h4 style="margin-bottom: 15px; color: var(--primary); font-size: 14px; text-transform: uppercase; font-weight: 700;">Datos Fiscales</h4>
+                        <label>Razón Social</label>
+                        <input type="text" id="nombreProv" placeholder="DISTRIBUIDORA GINEZ..." required>
+                        <label>RFC</label>
+                        <input type="text" id="rfcProv" placeholder="DGP230308NV0">
+                        
+                        <label>Condición de Pago</label>
+                        <select id="idCondicionPago">
+                            <option value="">Cargando...</option>
+                        </select>
+
+                        <label>Estado Activo</label>
+                        <select id="activoProv">
+                            <option value="true">Activo</option>
+                            <option value="false">Inactivo</option>
+                        </select>
+                    </div>
+                    <!-- Columna 2: Ubicación -->
+                    <div>
+                        <h4 style="margin-bottom: 15px; color: var(--primary); font-size: 14px; text-transform: uppercase; font-weight: 700;">Ubicación</h4>
+                        <label>Dirección (Calle y No.)</label>
+                        <input type="text" id="dirProv" placeholder="FERROCARRIL CENTRAL 100">
+                        <label>Colonia / C.P.</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="colProv" placeholder="SANTA JULIA" style="flex: 2">
+                            <input type="text" id="cpProv" placeholder="42080" style="flex: 1">
+                        </div>
+                        <label>Ciudad / Estado</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="ciuProv" placeholder="PACHUCA" style="flex: 1">
+                            <input type="text" id="estProv" placeholder="HIDALGO" style="flex: 1">
+                        </div>
+                        <label>País</label>
+                        <input type="text" id="paisProv" value="MÉXICO">
+                    </div>
+                    <!-- Columna 3: Contacto -->
+                    <div>
+                        <h4 style="margin-bottom: 15px; color: var(--primary); font-size: 14px; text-transform: uppercase; font-weight: 700;">Contacto</h4>
+                        <label>Nombre de Contacto</label>
+                        <input type="text" id="contactoProv" placeholder="Persona encargada">
+                        <label>Teléfonos (Fijo / Cel)</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="telProv" placeholder="771..." style="flex: 1">
+                            <input type="text" id="celProv" placeholder="558..." style="flex: 1">
+                        </div>
+                        <label>Email</label>
+                        <input type="email" id="emailProv" placeholder="proveedor@ejemplo.com">
+                    </div>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-cancel" onclick="closeModal()">Cancelar</button>
+                    <button type="submit" class="btn-primary">Guardar Proveedor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/cc360-sidebar.js?v=7"></script>
+    <script src="js/proveedores.js?v=2"></script>
+</body>
+</html>

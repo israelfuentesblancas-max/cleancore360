@@ -1,0 +1,1 @@
+dotnet publish "C:\Users\Administrador\Desktop\CleanCore360\CleanCore360.API\CleanCore360.API.csproj" -c Release -o "C:\Users\Administrador\Desktop\CleanCore360\Publish\CleanCore360"
