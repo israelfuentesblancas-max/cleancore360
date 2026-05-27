@@ -217,9 +217,10 @@ form input, form select, form textarea {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     transition: all 0.2s;
-    margin-right: 12px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
 }
 .sidebar-toggle:hover {
     background: #ffffff;
@@ -266,11 +267,15 @@ form input, form select, form textarea {
         transform: translateX(0);
     }
     .main-content {
-        padding: 24px 20px;
+        padding: 80px 20px 24px 20px !important; /* Dejar espacio para el botón hamburguesa */
         width: 100%;
     }
     .sidebar-toggle {
         display: flex;
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 10005; /* Flota sobre el backdrop */
     }
     header {
         display: flex;
