@@ -158,7 +158,7 @@ header { display: flex; justify-content: space-between; align-items: center; mar
 }
 table { width: 100%; border-collapse: collapse; }
 th { background: rgba(0, 0, 0, 0.02); padding: 20px; color: var(--text-muted); font-size: 12px; text-transform: uppercase; text-align: left; }
-td { padding: 20px; border-bottom: 1px solid rgba(0,0,0,0.03); font-size: 14px; }
+td { padding: 20px; border-bottom: 1px solid rgba(0,0,0,0.03); font-size: 14px; white-space: nowrap; }
 
 .action-btn {
     width: 38px; height: 38px;
@@ -305,5 +305,10 @@ form input, form select, form textarea {
     }
     .modal-content {
         padding: 24px 16px;
+    }
+    /* Reducir padding de celdas en móviles para maximizar espacio útil */
+    th, td {
+        padding: 12px 14px !important;
+        font-size: 13px !important;
     }
 }
