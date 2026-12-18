@@ -1,12 +1,54 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { site } from "./site";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "CleanCore360 | Soluciones Integrales de Limpieza",
-  description: "Soluciones Integrales en Productos, Servicios y Gestión Estratégica de Limpieza para empresas en México.",
+  metadataBase: new URL(site.url),
+  applicationName: site.name,
+  title: site.title,
+  description: site.description,
+  alternates: { canonical: site.url },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    locale: "es_MX",
+    url: new URL(site.url),
+    siteName: site.name,
+    title: site.title,
+    description: site.description,
+    images: [site.image],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.title,
+    description: site.description,
+    images: [site.image],
+  },
+};
+
+const organizationId = `${site.url}#organization`;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": organizationId,
+      name: site.name,
+      url: site.url,
+      description: site.description,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${site.url}#website`,
+      name: site.name,
+      url: site.url,
+      inLanguage: site.language,
+      publisher: { "@id": organizationId },
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -15,8 +57,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es">
-      <body className={inter.className}>{children}</body>
+    <html lang={site.language}>
+      <body className={inter.className}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

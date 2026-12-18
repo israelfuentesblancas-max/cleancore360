@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { 
   ShieldCheck, 
   MapPin, 
@@ -17,49 +17,56 @@ import {
   X
 } from 'lucide-react';
 import Image from 'next/image';
+import { site } from './site';
 
 export default function Home() {
-  const [nextUrl, setNextUrl] = useState("http://localhost:3000");
-  const [showProductsModal, setShowProductsModal] = useState(false);
+  const catalogDialog = useRef<HTMLDialogElement>(null);
+  const redirectInput = useRef<HTMLInputElement>(null);
+
+  function openCatalog() {
+    catalogDialog.current?.showModal();
+  }
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setNextUrl(window.location.origin);
+    if (redirectInput.current) {
+      redirectInput.current.value = window.location.origin;
     }
   }, []);
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <div id="inicio" className="min-h-screen bg-slate-50">
       {/* Navigation */}
       <nav className="fixed top-0 w-full z-50 glass border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
-          <a href="#" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+          <a href="#inicio" aria-label="CleanCore360, inicio" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
             <div className="w-10 h-10 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">C</div>
             <span className="text-xl font-bold tracking-tight text-slate-900">CleanCore<span className="text-brand-600">360</span></span>
           </a>
-          <div className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
-            <a href="#quienes-somos" className="hover:text-brand-600 transition-colors">¿Quiénes Somos?</a>
-            <a href="#servicios" className="hover:text-brand-600 transition-colors">¿Qué Ofrecemos?</a>
-            <a href="#cobertura" className="hover:text-brand-600 transition-colors">Cobertura</a>
-            <a href="#diferencial" className="hover:text-brand-600 transition-colors">Valor Diferencial</a>
-            <a href="#futuro" className="hover:text-brand-600 transition-colors">Innovación</a>
+          <div className="hidden md:flex items-center gap-3 lg:gap-8 text-sm font-medium text-slate-600">
+            <a href="#quienes-somos" className="hover:text-brand-700 transition-colors">¿Quiénes Somos?</a>
+            <a href="#servicios" className="hover:text-brand-700 transition-colors">¿Qué Ofrecemos?</a>
+            <a href="#cobertura" className="hover:text-brand-700 transition-colors">Cobertura</a>
+            <a href="#diferencial" className="hover:text-brand-700 transition-colors">Valor Diferencial</a>
+            <a href="#futuro" className="hover:text-brand-700 transition-colors">Innovación</a>
           </div>
-          <a href="#contacto" className="bg-brand-600 text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-brand-700 transition-all shadow-lg shadow-brand-200">
+          <a href="#contacto" className="bg-brand-700 text-white px-4 sm:px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-brand-800 transition-all shadow-lg shadow-brand-200">
             Contactar
           </a>
         </div>
       </nav>
 
+      <main>
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 overflow-hidden">
         <div className="absolute inset-0 z-0">
           <div className="absolute inset-0 bg-gradient-to-r from-slate-50 via-slate-50/80 to-transparent z-10" />
           <Image 
             src="/hero-bg.png" 
-            alt="CleanCore360 Professional Services" 
+            alt=""
             fill 
+            sizes="100vw"
             className="object-cover object-center opacity-40"
-            priority
+            preload
           />
         </div>
         
@@ -70,20 +77,22 @@ export default function Home() {
               Líderes en Gestión de Limpieza
             </div>
             <h1 className="heading-lg mb-6 leading-[1.1]">
-              Soluciones Integrales en <span className="text-brand-600">Productos, Servicios</span> y Gestión Estratégica
+              Soluciones integrales de <span className="text-brand-600">limpieza profesional</span> para empresas
             </h1>
             <p className="text-lg text-slate-600 mb-10 leading-relaxed max-w-2xl">
-              CleanCore360 transforma la limpieza tradicional en un proceso estratégico, profesional y tecnológico para múltiples sectores empresariales.
+              CleanCore360 ofrece productos, insumos y servicios de limpieza en México, con gestión estratégica para empresas e instituciones.
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-4">
-              <a href="#servicios" className="bg-brand-600 text-white px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-brand-700 transition-all shadow-xl shadow-brand-200">
+              <a href="#servicios" className="bg-brand-700 text-white px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:bg-brand-800 transition-all shadow-xl shadow-brand-200">
                 Ver Soluciones <ChevronRight className="w-5 h-5" />
               </a>
               <a href="#historia" className="bg-white text-slate-900 border border-slate-200 px-8 py-4 rounded-xl font-bold hover:bg-slate-50 transition-all text-center flex items-center justify-center">
                 Nuestra Historia
               </a>
               <button 
-                onClick={() => setShowProductsModal(true)}
+                type="button"
+                aria-haspopup="dialog"
+                onClick={openCatalog}
                 className="bg-brand-50 text-brand-700 border border-brand-200 px-8 py-4 rounded-xl font-bold hover:bg-brand-100 transition-all text-center flex items-center justify-center gap-2"
               >
                 <Package className="w-5 h-5" /> Catálogo de Productos
@@ -137,9 +146,9 @@ export default function Home() {
                 <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/20 text-brand-400 text-xs font-bold uppercase tracking-widest mb-6">
                   <MapPin className="w-4 h-4" /> Alcance Regional
                 </div>
-                <h3 className="text-4xl font-bold mb-6">
+                <h2 className="text-4xl font-bold mb-6">
                   Cobertura <span className="text-brand-400">Estratégica</span>
-                </h3>
+                </h2>
                 <p className="text-slate-400 mb-10 text-lg leading-relaxed">
                   Contamos con una red logística robusta para atender de manera eficiente la zona centro del país.
                 </p>
@@ -163,7 +172,7 @@ export default function Home() {
                 
                 <div className="p-6 rounded-2xl bg-brand-500/10 border border-brand-500/20">
                   <p className="text-brand-100 leading-relaxed italic text-sm">
-                    "Garantizamos tiempos de entrega competitivos y un servicio personalizado en cada una de nuestras rutas."
+                    “Garantizamos tiempos de entrega competitivos y un servicio personalizado en cada una de nuestras rutas.”
                   </p>
                 </div>
               </div>
@@ -171,10 +180,10 @@ export default function Home() {
               <div className="w-full relative h-[350px] md:h-[500px] rounded-[2rem] overflow-hidden bg-slate-950/40 border border-white/5 shadow-inner flex items-center justify-center">
                 <Image 
                   src="/mexico_full_map_coverage_1777423971052.png" 
-                  alt="Mapa de Cobertura Total México CleanCore360" 
+                  alt="Mapa de la zona centro de México que atiende CleanCore360"
                   fill 
+                  sizes="(min-width: 1280px) 502px, (min-width: 1024px) 40vw, (min-width: 768px) calc(100vw - 144px), calc(100vw - 112px)"
                   className="object-contain p-8"
-                  priority
                 />
                 <div className="absolute top-6 right-6 bg-slate-900/80 backdrop-blur-md px-4 py-2 rounded-full border border-white/10 flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-brand-500 animate-pulse" />
@@ -225,8 +234,8 @@ export default function Home() {
                 <div className="mb-6 w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center text-brand-600 group-hover:bg-brand-600 group-hover:text-white transition-all duration-300">
                   <item.icon className="w-6 h-6" />
                 </div>
-                <h4 className="font-bold text-slate-900 mb-1">{item.title}</h4>
-                <div className="text-brand-600 text-sm font-semibold mb-3">{item.place}</div>
+                <h3 className="font-bold text-slate-900 mb-1">{item.title}</h3>
+                <div className="text-brand-700 text-sm font-semibold mb-3">{item.place}</div>
                 <p className="text-sm text-slate-500 leading-relaxed">{item.desc}</p>
               </div>
             ))}
@@ -242,15 +251,13 @@ export default function Home() {
         </div>
         
         <div className="grid md:grid-cols-2 gap-8">
-          <div 
-            onClick={() => setShowProductsModal(true)}
-            className="bg-white rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-lg transition-all duration-500 overflow-hidden flex flex-col group cursor-pointer ring-2 ring-transparent hover:ring-brand-500/20"
-          >
+          <div className="relative bg-white rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-lg transition-all duration-500 overflow-hidden flex flex-col group ring-2 ring-transparent hover:ring-brand-500/20 focus-within:ring-brand-600">
             <div className="relative h-64 w-full overflow-hidden bg-slate-100">
               <Image 
                 src="/productos.png" 
-                alt="Productos de Limpieza CleanCore360" 
+                alt="Productos e insumos de limpieza profesional de CleanCore360"
                 fill 
+                sizes="(min-width: 1280px) 600px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 48px)"
                 className="object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/20 to-transparent" />
@@ -259,7 +266,7 @@ export default function Home() {
               </div>
             </div>
             <div className="p-8 md:p-10 flex-1 bg-white">
-              <h3 className="text-2xl font-bold text-slate-900 mb-6">Productos</h3>
+              <h3 className="text-2xl font-bold text-slate-900 mb-6">Productos de limpieza profesional</h3>
               <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[
                   'Químicos de limpieza',
@@ -276,6 +283,13 @@ export default function Home() {
                 ))}
               </ul>
             </div>
+            <button
+              type="button"
+              aria-label="Abrir catálogo de productos de limpieza"
+              aria-haspopup="dialog"
+              onClick={openCatalog}
+              className="absolute inset-0 cursor-pointer rounded-[2rem]"
+            />
           </div>
           
           <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm hover:shadow-lg transition-all duration-500 overflow-hidden flex flex-col group">
@@ -284,6 +298,7 @@ export default function Home() {
                 src="/servicios.png" 
                 alt="Servicios y Logística CleanCore360" 
                 fill 
+                sizes="(min-width: 1280px) 600px, (min-width: 768px) calc(50vw - 40px), calc(100vw - 48px)"
                 className="object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 via-slate-900/20 to-transparent" />
@@ -319,9 +334,9 @@ export default function Home() {
         <div className="section-padding relative z-10">
           <div className="max-w-3xl mx-auto text-center mb-20">
             <h2 className="text-4xl font-bold mb-6">Nuestro Valor Diferencial</h2>
-            <p className="text-brand-400 text-xl font-medium mb-8 italic">"No competimos únicamente por precio. Competimos por soluciones, eficiencia y valor."</p>
+            <p className="text-brand-400 text-xl font-medium mb-8 italic">“No competimos únicamente por precio. Competimos por soluciones, eficiencia y valor.”</p>
             <p className="text-slate-400 leading-relaxed">
-              Nuestra propuesta es convertirnos en **aliados estratégicos** para la gestión eficiente de sus recursos de limpieza.
+              Nuestra propuesta es convertirnos en aliados estratégicos para la gestión eficiente de sus recursos de limpieza.
             </p>
           </div>
           
@@ -347,14 +362,15 @@ export default function Home() {
                 <div className="relative h-48 w-full overflow-hidden">
                   <Image 
                     src={item.image} 
-                    alt={item.title} 
+                    alt=""
                     fill 
+                    sizes="(min-width: 1280px) 390px, (min-width: 768px) calc((100vw - 112px) / 3), calc(100vw - 48px)"
                     className="object-cover group-hover:scale-110 transition-transform duration-700 opacity-70 group-hover:opacity-100"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/40 to-transparent opacity-80" />
                 </div>
                 <div className="p-8 pt-6">
-                  <h4 className="text-xl font-bold mb-4 text-brand-400 group-hover:text-brand-300 transition-colors">{item.title}</h4>
+                  <h3 className="text-xl font-bold mb-4 text-brand-400 group-hover:text-brand-300 transition-colors">{item.title}</h3>
                   <p className="text-slate-400 text-sm leading-relaxed group-hover:text-slate-300 transition-colors">{item.desc}</p>
                 </div>
               </div>
@@ -392,15 +408,15 @@ export default function Home() {
                       <CheckCircle2 className="w-5 h-5" />
                       <span className="font-bold text-slate-100">{item.title}</span>
                     </div>
-                    <span className="text-sm text-slate-500 ml-8">{item.desc}</span>
+                    <span className="text-sm text-slate-400 ml-8">{item.desc}</span>
                   </div>
                 ))}
               </div>
 
               <div className="p-8 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-md">
-                <h4 className="text-xl font-bold mb-6 flex items-center gap-3">
+                <h3 className="text-xl font-bold mb-6 flex items-center gap-3">
                   <ClipboardList className="w-6 h-6 text-brand-400" /> Procesos Documentados
-                </h4>
+                </h3>
                 <div className="grid grid-cols-2 gap-4">
                   {[
                     'Control Administrativo',
@@ -421,8 +437,9 @@ export default function Home() {
               <div className="relative rounded-[2rem] overflow-hidden border border-white/10 shadow-2xl bg-slate-950 aspect-[4/3] lg:aspect-auto lg:h-[600px]">
                 <Image 
                   src="/erp-preview.png" 
-                  alt="CleanCore360 ERP Mockup" 
+                  alt="Vista previa del portal del cliente de CleanCore360"
                   fill 
+                  sizes="(min-width: 1280px) 518px, (min-width: 1024px) calc(50vw - 120px), (min-width: 768px) calc(100vw - 176px), calc(100vw - 112px)"
                   className="object-cover group-hover:scale-105 transition-transform duration-1000"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent" />
@@ -447,7 +464,7 @@ export default function Home() {
       <section id="contacto" className="section-padding bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="bg-slate-900 rounded-[3rem] overflow-hidden shadow-2xl flex flex-col md:flex-row border border-white/5">
-            <div className="p-8 md:p-16 md:w-1/2 bg-brand-600 text-white flex flex-col justify-between">
+            <div className="p-8 md:p-16 md:w-1/2 bg-brand-700 text-white flex flex-col justify-between">
               <div>
                 <h2 className="text-4xl font-bold mb-6 leading-tight">¿Listo para transformar tu gestión de limpieza?</h2>
                 <p className="text-brand-100 text-lg mb-10 leading-relaxed">
@@ -459,7 +476,7 @@ export default function Home() {
                       <MapPin className="w-6 h-6" />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-brand-200 uppercase tracking-widest mb-0.5">Ubicación</div>
+                      <div className="text-xs font-bold text-brand-100 uppercase tracking-widest mb-0.5">Ubicación</div>
                       <div className="font-semibold text-white">Naucalpan, Estado de México</div>
                     </div>
                   </div>
@@ -478,67 +495,72 @@ export default function Home() {
                 {/* FormSubmit configuration */}
                 <input type="hidden" name="_subject" value="Nuevo contacto desde CleanCore360 Landing" />
                 <input type="hidden" name="_template" value="table" />
-                <input type="hidden" name="_next" value={nextUrl} />
+                <input ref={redirectInput} type="hidden" name="_next" defaultValue={site.url} />
                 
                 <div className="grid sm:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Nombre Completo</label>
+                    <label htmlFor="nombre" className="text-xs font-bold text-slate-400 uppercase tracking-wider">Nombre Completo</label>
                     <input 
+                      id="nombre"
                       type="text" 
                       name="nombre"
                       required
                       placeholder="Ej. Juan Pérez" 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all outline-none"
+                      className="w-full bg-white/5 border border-slate-500 rounded-xl px-4 py-3 text-white placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-400 transition-all outline-none"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Correo Electrónico</label>
+                    <label htmlFor="email" className="text-xs font-bold text-slate-400 uppercase tracking-wider">Correo Electrónico</label>
                     <input 
+                      id="email"
                       type="email" 
                       name="email"
                       required
                       placeholder="juan@empresa.com" 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all outline-none"
+                      className="w-full bg-white/5 border border-slate-500 rounded-xl px-4 py-3 text-white placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-400 transition-all outline-none"
                     />
                   </div>
                 </div>
                 
                 <div className="grid sm:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Teléfono</label>
+                    <label htmlFor="telefono" className="text-xs font-bold text-slate-400 uppercase tracking-wider">Teléfono</label>
                     <input 
+                      id="telefono"
                       type="tel" 
                       name="telefono"
                       required
                       placeholder="55 1234 5678" 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all outline-none"
+                      className="w-full bg-white/5 border border-slate-500 rounded-xl px-4 py-3 text-white placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-400 transition-all outline-none"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Empresa</label>
+                    <label htmlFor="empresa" className="text-xs font-bold text-slate-400 uppercase tracking-wider">Empresa</label>
                     <input 
+                      id="empresa"
                       type="text" 
                       name="empresa"
                       placeholder="Nombre de tu empresa" 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all outline-none"
+                      className="w-full bg-white/5 border border-slate-500 rounded-xl px-4 py-3 text-white placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-400 transition-all outline-none"
                     />
                   </div>
                 </div>
                 
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Mensaje</label>
+                  <label htmlFor="mensaje" className="text-xs font-bold text-slate-400 uppercase tracking-wider">Mensaje</label>
                   <textarea 
+                    id="mensaje"
                     name="mensaje"
                     required
                     rows={4}
                     placeholder="¿En qué podemos ayudarte?" 
-                    className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder:text-slate-600 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 transition-all outline-none resize-none"
+                    className="w-full bg-white/5 border border-slate-500 rounded-xl px-4 py-3 text-white placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-400 transition-all outline-none resize-none"
                   />
                 </div>
                 
                 <button 
                   type="submit"
-                  className="w-full bg-brand-600 text-white py-4 rounded-xl font-bold hover:bg-brand-700 transition-all shadow-xl shadow-brand-900/20 flex items-center justify-center gap-2 group"
+                  className="w-full bg-brand-700 text-white py-4 rounded-xl font-bold hover:bg-brand-800 transition-all shadow-xl shadow-brand-900/20 flex items-center justify-center gap-2 group"
                 >
                   Enviar Mensaje <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </button>
@@ -547,13 +569,14 @@ export default function Home() {
           </div>
         </div>
       </section>
+      </main>
 
       {/* Footer / Contacto */}
       <footer className="bg-slate-50 pt-20 pb-10 border-t border-slate-200">
         <div className="section-padding">
           <div className="grid md:grid-cols-2 gap-12 mb-16">
             <div>
-              <a href="#" className="flex items-center gap-2 mb-6 hover:opacity-80 transition-opacity">
+              <a href="#inicio" aria-label="CleanCore360, inicio" className="flex items-center gap-2 mb-6 hover:opacity-80 transition-opacity">
                 <div className="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">C</div>
                 <span className="text-xl font-bold tracking-tight text-slate-900">CleanCore<span className="text-brand-600">360</span></span>
               </a>
@@ -563,11 +586,11 @@ export default function Home() {
             </div>
             
             <div className="text-right">
-              <h4 className="font-bold text-slate-900 mb-4">¿Hacia Dónde Vamos?</h4>
+              <h2 className="font-bold text-slate-900 mb-4">¿Hacia Dónde Vamos?</h2>
               <p className="text-slate-500 mb-6 italic">
-                "Ser una empresa líder en soluciones integrales de limpieza empresarial en la región centro del país."
+                “Ser una empresa líder en soluciones integrales de limpieza empresarial en la región centro del país.”
               </p>
-              <div className="flex justify-end gap-4">
+              <div className="flex flex-wrap justify-end gap-4">
                 <span className="px-4 py-2 bg-slate-200 rounded-full text-xs font-bold text-slate-600">Fabricación</span>
                 <span className="px-4 py-2 bg-slate-200 rounded-full text-xs font-bold text-slate-600">Distribución</span>
                 <span className="px-4 py-2 bg-slate-200 rounded-full text-xs font-bold text-slate-600">Logística</span>
@@ -576,23 +599,25 @@ export default function Home() {
           </div>
           
           <div className="pt-10 border-t border-slate-200 text-center">
-            <p className="text-sm text-slate-400">© 2026 CleanCore360. Todos los derechos reservados. México.</p>
+            <p className="text-sm text-slate-500">© 2026 CleanCore360. Todos los derechos reservados. México.</p>
           </div>
         </div>
       </footer>
 
       {/* Modal de Productos */}
-      {showProductsModal && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-900/80 backdrop-blur-sm">
+      <dialog ref={catalogDialog} aria-labelledby="catalogo-titulo" className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none bg-transparent p-0">
+        <div className="flex h-full items-center justify-center p-4 sm:p-6 bg-slate-900/80 backdrop-blur-sm">
           <div className="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-white z-10">
-              <h3 className="text-2xl font-bold text-slate-900 flex items-center gap-3">
+              <h2 id="catalogo-titulo" className="text-2xl font-bold text-slate-900 flex items-center gap-3">
                 <Package className="w-6 h-6 text-brand-600" />
                 Catálogo de Productos
-              </h3>
+              </h2>
               <button 
-                onClick={() => setShowProductsModal(false)}
-                className="w-10 h-10 bg-slate-100 hover:bg-slate-200 rounded-full flex items-center justify-center text-slate-600 transition-colors"
+                type="button"
+                aria-label="Cerrar catálogo"
+                onClick={() => catalogDialog.current?.close()}
+                className="w-10 h-10 shrink-0 bg-slate-100 hover:bg-slate-200 rounded-full flex items-center justify-center text-slate-600 transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -601,24 +626,24 @@ export default function Home() {
             <div className="p-6 overflow-y-auto custom-scrollbar flex-1 bg-slate-50">
               <div className="flex flex-col gap-8">
                 <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                  <h4 className="text-xl font-bold text-slate-800 mb-4 px-2">Químicos</h4>
-                  <img src="/quimicos.png" alt="Químicos" className="w-full h-auto rounded-xl shadow-sm" />
+                  <h3 className="text-xl font-bold text-slate-800 mb-4 px-2">Químicos</h3>
+                  <Image src="/quimicos.png" alt="Catálogo de químicos de limpieza" width={1792} height={2382} sizes="(min-width: 1080px) 944px, 100vw" className="w-full h-auto rounded-xl shadow-sm" />
                 </div>
                 
                 <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                  <h4 className="text-xl font-bold text-slate-800 mb-4 px-2">Jarcería</h4>
-                  <img src="/jarceria.png" alt="Jarcería" className="w-full h-auto rounded-xl shadow-sm" />
+                  <h3 className="text-xl font-bold text-slate-800 mb-4 px-2">Jarcería</h3>
+                  <Image src="/jarceria.png" alt="Catálogo de artículos de jarcería" width={1792} height={2382} sizes="(min-width: 1080px) 944px, 100vw" className="w-full h-auto rounded-xl shadow-sm" />
                 </div>
                 
                 <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-                  <h4 className="text-xl font-bold text-slate-800 mb-4 px-2">Insumos</h4>
-                  <img src="/insumos.png" alt="Insumos" className="w-full h-auto rounded-xl shadow-sm" />
+                  <h3 className="text-xl font-bold text-slate-800 mb-4 px-2">Insumos</h3>
+                  <Image src="/insumos.png" alt="Catálogo de insumos de limpieza" width={896} height={1191} sizes="(min-width: 1080px) 944px, 100vw" className="w-full h-auto rounded-xl shadow-sm" />
                 </div>
               </div>
             </div>
           </div>
         </div>
-      )}
-    </main>
+      </dialog>
+    </div>
   );
 }
