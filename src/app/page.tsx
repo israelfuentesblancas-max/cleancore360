@@ -19,38 +19,27 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 
-const contactEndpoint = 'https://formsubmit.co/ajax/755b840f8dc2a74c07d9482ea7a19b2e';
+const contactEndpoint = '/api/contact';
 const contactSlowNoticeMs = 15_000;
-const contactTimeoutMs = 60_000;
+const contactTimeoutMs = 35_000;
 const contactSlowNotice = 'Estamos procesando tu solicitud. Por favor, espera unos momentos.';
-const contactSuccess = '¡Mensaje enviado correctamente! Gracias por contactar con CleanCore360.';
+const contactSuccess = '¡Mensaje enviado correctamente! Gracias por contactar con CleanCore360. Uno de nuestros consultores se pondrá en contacto contigo a la brevedad.';
 const contactError = 'No pudimos enviar tu mensaje en este momento. Por favor, inténtalo nuevamente en unos minutos.';
 const contactUncertain = 'No pudimos confirmar la recepción de tu mensaje. Es posible que se haya enviado. Por favor, evita enviarlo nuevamente de inmediato.';
+const confirmedContactErrors = ['invalid', 'blocked', 'rate_limited', 'unconfigured', 'rejected', 'temporary'];
 
 type ContactOutcome = 'sent' | 'error' | 'uncertain';
 type ContactStatus = 'idle' | 'sending' | 'sending-slow' | ContactOutcome;
 
-function getContactOutcome(result: unknown): ContactOutcome {
-  if (typeof result !== 'object' || result === null) {
+function getContactOutcome(response: Response, result: unknown): ContactOutcome {
+  if (typeof result !== 'object' || result === null || !('ok' in result) || !('code' in result)) {
     return 'uncertain';
   }
 
-  const success = 'success' in result ? result.success : undefined;
-  const message = 'message' in result ? result.message : undefined;
-  const hasError = 'error' in result && result.error;
-
-  // FormSubmit can return HTTP 200 when it asks the recipient to activate the form.
-  const rejectionMessage = typeof message === 'string' &&
-    /\b(?:activat\w*|activaci[oó]n|activar|(?:please\s+)?(?:verify|confirm)\s+(?:your|the)\s+(?:form|e-?mail)|errors?|failed|unable|invalid|not\s+(?:submitted|sent|verified))\b/i.test(message);
-
-  if (success === false || success === 'false' || hasError || rejectionMessage) {
+  if (response.ok && result.ok === true && result.code === 'accepted') return 'sent';
+  if (!response.ok && result.ok === false && typeof result.code === 'string' && confirmedContactErrors.includes(result.code)) {
     return 'error';
   }
-
-  if ((success === true || success === 'true') && (message === undefined || typeof message === 'string')) {
-    return 'sent';
-  }
-
   return 'uncertain';
 }
 
@@ -85,13 +74,7 @@ export default function Home() {
         signal: AbortSignal.timeout(contactTimeoutMs),
       });
 
-      if (!response.ok) {
-        // A gateway failure or timeout does not confirm whether the submission reached FormSubmit.
-        setContactStatus(response.status >= 500 || response.status === 408 ? 'uncertain' : 'error');
-        return;
-      }
-
-      const outcome = getContactOutcome(await response.json());
+      const outcome = getContactOutcome(response, await response.json());
       if (outcome === 'sent') form.reset();
       setContactStatus(outcome);
     } catch {
@@ -561,10 +544,7 @@ export default function Home() {
             
             <div className="p-8 md:p-16 md:w-1/2 bg-slate-900">
               <form method="post" onSubmit={submitContact} className="space-y-6">
-                {/* FormSubmit configuration */}
-                <input type="hidden" name="_subject" value="Nuevo contacto desde CleanCore360 Landing" />
-                <input type="hidden" name="_template" value="table" />
-                <input type="text" name="_honey" hidden autoComplete="off" />
+                <input type="text" name="website" hidden autoComplete="off" />
                 
                 <div className="grid sm:grid-cols-2 gap-6">
                   <div className="space-y-2">
