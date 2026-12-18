@@ -20,33 +20,45 @@ import {
 import Image from 'next/image';
 
 const contactEndpoint = 'https://formsubmit.co/ajax/755b840f8dc2a74c07d9482ea7a19b2e';
-const contactTimeoutMs = 15_000;
-const contactSuccess = '¡Mensaje enviado correctamente! Gracias por contactar con CleanCore360. Uno de nuestros consultores se pondrá en contacto contigo a la brevedad.';
+const contactSlowNoticeMs = 15_000;
+const contactTimeoutMs = 60_000;
+const contactSlowNotice = 'Estamos procesando tu solicitud. Por favor, espera unos momentos.';
+const contactSuccess = '¡Mensaje enviado correctamente! Gracias por contactar con CleanCore360.';
 const contactError = 'No pudimos enviar tu mensaje en este momento. Por favor, inténtalo nuevamente en unos minutos.';
+const contactUncertain = 'No pudimos confirmar la recepción de tu mensaje. Es posible que se haya enviado. Por favor, evita enviarlo nuevamente de inmediato.';
 
-type ContactStatus = 'idle' | 'sending' | 'sent' | 'error';
+type ContactOutcome = 'sent' | 'error' | 'uncertain';
+type ContactStatus = 'idle' | 'sending' | 'sending-slow' | ContactOutcome;
 
-function isContactSubmissionConfirmed(result: unknown): boolean {
-  if (typeof result !== 'object' || result === null || !('success' in result)) {
-    return false;
+function getContactOutcome(result: unknown): ContactOutcome {
+  if (typeof result !== 'object' || result === null) {
+    return 'uncertain';
   }
 
-  if ((result.success !== true && result.success !== 'true') || ('error' in result && result.error)) {
-    return false;
-  }
+  const success = 'success' in result ? result.success : undefined;
+  const message = 'message' in result ? result.message : undefined;
+  const hasError = 'error' in result && result.error;
 
   // FormSubmit can return HTTP 200 when it asks the recipient to activate the form.
-  return !('message' in result) || (
-    typeof result.message === 'string' &&
-    !/\b(?:activat\w*|activaci[oó]n|activar|(?:please\s+)?(?:verify|confirm)\s+(?:your|the)\s+(?:form|e-?mail)|errors?|failed|unable|invalid|not\s+(?:submitted|sent|verified))\b/i.test(result.message)
-  );
+  const rejectionMessage = typeof message === 'string' &&
+    /\b(?:activat\w*|activaci[oó]n|activar|(?:please\s+)?(?:verify|confirm)\s+(?:your|the)\s+(?:form|e-?mail)|errors?|failed|unable|invalid|not\s+(?:submitted|sent|verified))\b/i.test(message);
+
+  if (success === false || success === 'false' || hasError || rejectionMessage) {
+    return 'error';
+  }
+
+  if ((success === true || success === 'true') && (message === undefined || typeof message === 'string')) {
+    return 'sent';
+  }
+
+  return 'uncertain';
 }
 
 export default function Home() {
   const catalogDialog = useRef<HTMLDialogElement>(null);
   const contactInFlight = useRef(false);
   const [contactStatus, setContactStatus] = useState<ContactStatus>('idle');
-  const isSendingContact = contactStatus === 'sending';
+  const isSendingContact = contactStatus === 'sending' || contactStatus === 'sending-slow';
 
   function openCatalog() {
     catalogDialog.current?.showModal();
@@ -62,6 +74,7 @@ export default function Home() {
     const fields = Object.fromEntries(new FormData(form));
     contactInFlight.current = true;
     setContactStatus('sending');
+    const slowNotice = window.setTimeout(() => setContactStatus('sending-slow'), contactSlowNoticeMs);
 
     try {
       const response = await fetch(contactEndpoint, {
@@ -72,16 +85,19 @@ export default function Home() {
         signal: AbortSignal.timeout(contactTimeoutMs),
       });
 
-      if (!response.ok || !isContactSubmissionConfirmed(await response.json())) {
-        setContactStatus('error');
+      if (!response.ok) {
+        // A gateway failure or timeout does not confirm whether the submission reached FormSubmit.
+        setContactStatus(response.status >= 500 || response.status === 408 ? 'uncertain' : 'error');
         return;
       }
 
-      form.reset();
-      setContactStatus('sent');
+      const outcome = getContactOutcome(await response.json());
+      if (outcome === 'sent') form.reset();
+      setContactStatus(outcome);
     } catch {
-      setContactStatus('error');
+      setContactStatus('uncertain');
     } finally {
+      window.clearTimeout(slowNotice);
       contactInFlight.current = false;
     }
   }
@@ -643,9 +659,11 @@ export default function Home() {
                 </button>
 
                 <div role="status" aria-live="polite" aria-atomic="true" className="empty:!mt-0">
-                  {isSendingContact && <span className="sr-only">Enviando mensaje...</span>}
+                  {contactStatus === 'sending' && <span className="sr-only">Enviando mensaje...</span>}
+                  {contactStatus === 'sending-slow' && <p className="rounded-xl bg-slate-800 px-4 py-3 text-sm text-slate-100">{contactSlowNotice}</p>}
                   {contactStatus === 'sent' && <p className="rounded-xl bg-emerald-950 px-4 py-3 text-sm text-emerald-100">{contactSuccess}</p>}
                   {contactStatus === 'error' && <p className="rounded-xl bg-red-950 px-4 py-3 text-sm text-red-100">{contactError}</p>}
+                  {contactStatus === 'uncertain' && <p className="rounded-xl bg-amber-950 px-4 py-3 text-sm text-amber-100">{contactUncertain}</p>}
                 </div>
               </form>
             </div>
