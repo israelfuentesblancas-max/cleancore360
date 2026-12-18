@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { 
   ShieldCheck, 
   MapPin, 
@@ -14,24 +14,77 @@ import {
   CheckCircle2,
   Boxes,
   ClipboardList,
+  LoaderCircle,
   X
 } from 'lucide-react';
 import Image from 'next/image';
-import { site } from './site';
+
+const contactEndpoint = 'https://formsubmit.co/ajax/755b840f8dc2a74c07d9482ea7a19b2e';
+const contactTimeoutMs = 15_000;
+const contactSuccess = '¡Mensaje enviado correctamente! Gracias por contactar con CleanCore360. Uno de nuestros consultores se pondrá en contacto contigo a la brevedad.';
+const contactError = 'No pudimos enviar tu mensaje en este momento. Por favor, inténtalo nuevamente en unos minutos.';
+
+type ContactStatus = 'idle' | 'sending' | 'sent' | 'error';
+
+function isContactSubmissionConfirmed(result: unknown): boolean {
+  if (typeof result !== 'object' || result === null || !('success' in result)) {
+    return false;
+  }
+
+  if ((result.success !== true && result.success !== 'true') || ('error' in result && result.error)) {
+    return false;
+  }
+
+  // FormSubmit can return HTTP 200 when it asks the recipient to activate the form.
+  return !('message' in result) || (
+    typeof result.message === 'string' &&
+    !/\b(?:activat\w*|activaci[oó]n|activar|(?:please\s+)?(?:verify|confirm)\s+(?:your|the)\s+(?:form|e-?mail)|errors?|failed|unable|invalid|not\s+(?:submitted|sent|verified))\b/i.test(result.message)
+  );
+}
 
 export default function Home() {
   const catalogDialog = useRef<HTMLDialogElement>(null);
-  const redirectInput = useRef<HTMLInputElement>(null);
+  const contactInFlight = useRef(false);
+  const [contactStatus, setContactStatus] = useState<ContactStatus>('idle');
+  const isSendingContact = contactStatus === 'sending';
 
   function openCatalog() {
     catalogDialog.current?.showModal();
   }
 
-  useEffect(() => {
-    if (redirectInput.current) {
-      redirectInput.current.value = window.location.origin;
+  async function submitContact(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (contactInFlight.current) return;
+
+    const form = event.currentTarget;
+    if (!form.reportValidity()) return;
+
+    const fields = Object.fromEntries(new FormData(form));
+    contactInFlight.current = true;
+    setContactStatus('sending');
+
+    try {
+      const response = await fetch(contactEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(fields),
+        redirect: 'error',
+        signal: AbortSignal.timeout(contactTimeoutMs),
+      });
+
+      if (!response.ok || !isContactSubmissionConfirmed(await response.json())) {
+        setContactStatus('error');
+        return;
+      }
+
+      form.reset();
+      setContactStatus('sent');
+    } catch {
+      setContactStatus('error');
+    } finally {
+      contactInFlight.current = false;
     }
-  }, []);
+  }
 
   return (
     <div id="inicio" className="min-h-screen bg-slate-50">
@@ -491,11 +544,11 @@ export default function Home() {
             </div>
             
             <div className="p-8 md:p-16 md:w-1/2 bg-slate-900">
-              <form action="https://formsubmit.co/755b840f8dc2a74c07d9482ea7a19b2e" method="POST" className="space-y-6">
+              <form method="post" onSubmit={submitContact} className="space-y-6">
                 {/* FormSubmit configuration */}
                 <input type="hidden" name="_subject" value="Nuevo contacto desde CleanCore360 Landing" />
                 <input type="hidden" name="_template" value="table" />
-                <input ref={redirectInput} type="hidden" name="_next" defaultValue={site.url} />
+                <input type="text" name="_honey" hidden autoComplete="off" />
                 
                 <div className="grid sm:grid-cols-2 gap-6">
                   <div className="space-y-2">
@@ -505,6 +558,9 @@ export default function Home() {
                       type="text" 
                       name="nombre"
                       required
+                      autoComplete="name"
+                      maxLength={120}
+                      readOnly={isSendingContact}
                       placeholder="Ej. Juan Pérez" 
                       className="w-full bg-white/5 border border-slate-500 rounded-xl px-4 py-3 text-white placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-400 transition-all outline-none"
                     />
@@ -516,6 +572,9 @@ export default function Home() {
                       type="email" 
                       name="email"
                       required
+                      autoComplete="email"
+                      maxLength={254}
+                      readOnly={isSendingContact}
                       placeholder="juan@empresa.com" 
                       className="w-full bg-white/5 border border-slate-500 rounded-xl px-4 py-3 text-white placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-400 transition-all outline-none"
                     />
@@ -530,6 +589,11 @@ export default function Home() {
                       type="tel" 
                       name="telefono"
                       required
+                      autoComplete="tel"
+                      maxLength={25}
+                      pattern={String.raw`\+?(?:[\s\(\).\-]*[0-9]){7,15}[\s\(\).\-]*`}
+                      title="Escribe entre 7 y 15 dígitos. Puedes incluir el prefijo internacional."
+                      readOnly={isSendingContact}
                       placeholder="55 1234 5678" 
                       className="w-full bg-white/5 border border-slate-500 rounded-xl px-4 py-3 text-white placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-400 transition-all outline-none"
                     />
@@ -540,6 +604,9 @@ export default function Home() {
                       id="empresa"
                       type="text" 
                       name="empresa"
+                      autoComplete="organization"
+                      maxLength={150}
+                      readOnly={isSendingContact}
                       placeholder="Nombre de tu empresa" 
                       className="w-full bg-white/5 border border-slate-500 rounded-xl px-4 py-3 text-white placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-400 transition-all outline-none"
                     />
@@ -552,6 +619,8 @@ export default function Home() {
                     id="mensaje"
                     name="mensaje"
                     required
+                    maxLength={3000}
+                    readOnly={isSendingContact}
                     rows={4}
                     placeholder="¿En qué podemos ayudarte?" 
                     className="w-full bg-white/5 border border-slate-500 rounded-xl px-4 py-3 text-white placeholder:text-slate-400 focus:border-brand-400 focus:ring-2 focus:ring-brand-400 transition-all outline-none resize-none"
@@ -560,10 +629,24 @@ export default function Home() {
                 
                 <button 
                   type="submit"
-                  className="w-full bg-brand-700 text-white py-4 rounded-xl font-bold hover:bg-brand-800 transition-all shadow-xl shadow-brand-900/20 flex items-center justify-center gap-2 group"
+                  disabled={isSendingContact}
+                  className="w-full bg-brand-700 text-white py-4 rounded-xl font-bold hover:bg-brand-800 transition-all shadow-xl shadow-brand-900/20 flex items-center justify-center gap-2 group disabled:cursor-wait"
                 >
-                  Enviar Mensaje <ChevronRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  {isSendingContact ? (
+                    <>
+                      <LoaderCircle aria-hidden="true" className="w-5 h-5 motion-safe:animate-spin" />
+                      Enviando mensaje...
+                    </>
+                  ) : (
+                    <>Enviar Mensaje <ChevronRight aria-hidden="true" className="w-5 h-5 group-hover:translate-x-1 transition-transform" /></>
+                  )}
                 </button>
+
+                <div role="status" aria-live="polite" aria-atomic="true" className="empty:!mt-0">
+                  {isSendingContact && <span className="sr-only">Enviando mensaje...</span>}
+                  {contactStatus === 'sent' && <p className="rounded-xl bg-emerald-950 px-4 py-3 text-sm text-emerald-100">{contactSuccess}</p>}
+                  {contactStatus === 'error' && <p className="rounded-xl bg-red-950 px-4 py-3 text-sm text-red-100">{contactError}</p>}
+                </div>
               </form>
             </div>
           </div>
